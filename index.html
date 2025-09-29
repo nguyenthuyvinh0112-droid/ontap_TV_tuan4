@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Tiếng Việt Tuần 4 - Cô Thuỳ Vinh</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f8ff;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .header-title {
+            text-align: center;
+            font-weight: bold;
+            color: #000080; /* Xanh đậm */
+            font-size: 24px;
+            padding: 10px;
+            background-color: #e6e6fa;
+            border-radius: 10px;
+            overflow: hidden; /* Cần cho marquee */
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #4b0082;
+        }
+        .question {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .question p {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .options div {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        label {
+            display: block;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        input[type="radio"] {
+            display: none;
+        }
+        input[type="radio"]:checked + label {
+            background-color: #d1e7fd;
+            border-color: #0d6efd;
+        }
+        .hint-container {
+            margin-top: 10px;
+        }
+        .hint-btn {
+            padding: 5px 10px;
+            background-color: #ffc107;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: #333;
+        }
+        .hint-content {
+            display: none;
+            margin-top: 8px;
+            padding: 10px;
+            background-color: #fffbe6;
+            border: 1px dashed #ffc107;
+            border-radius: 5px;
+            font-style: italic;
+        }
+        .btn-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: #fff;
+            margin: 5px;
+        }
+        #submit-btn { background-color: #0d6efd; }
+        #review-btn, #retry-btn { background-color: #198754; display: none; }
+        
+        #results {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .correct-answer {
+            background-color: #d1e7dd !important; /* Xanh lá */
+            border-color: #198754 !important;
+            color: #0f5132;
+        }
+        .incorrect-answer {
+            background-color: #f8d7da !important; /* Đỏ */
+            border-color: #dc3545 !important;
+            color: #842029;
+        }
+        #review-summary {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+            display: none;
+        }
+        #review-summary h3 {
+            margin-top: 0;
+            color: #664d03;
+        }
+        #review-summary ul {
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-title">
+        <marquee behavior="scroll" direction="left">
+            <b>Design by cô Thuỳ Vinh</b>
+        </marquee>
+    </div>
+
+    <div class="quiz-container">
+        <h1>Bài ôn tập Tiếng Việt Tuần 4</h1>
+        <div id="quiz"></div>
+        <div class="btn-container">
+            <button id="submit-btn" onclick="submitQuiz()">Nộp bài</button>
+            <button id="review-btn" onclick="reviewQuiz()">Xem lại bài</button>
+            <button id="retry-btn" onclick="retryQuiz()">Làm lại bài</button>
+        </div>
+        <div id="results"></div>
+        <div id="review-summary">
+            <h3>Lưu ý cho các con:</h3>
+            <div id="summary-content"></div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                [cite_start]question: "Ai là tác giả của bài thơ “Mùa hè lấp lánh”? [cite: 100]",
+                [cite_start]options: ["Walt Whitman [cite: 101][cite_start]", "Xuân Quỳnh [cite: 102][cite_start]", "Quang Dũng [cite: 103][cite_start]", "Nguyễn Quỳnh Mai [cite: 104]"],
+                [cite_start]answer: "Nguyễn Quỳnh Mai [cite: 104]",
+                hint: "Con hãy nhớ lại tên tác giả ở dưới tên bài thơ nhé.",
+                topic: "Đọc hiểu: Mùa hè lấp lánh"
+            },
+            {
+                [cite_start]question: "Theo bài thơ 'Mùa hè lấp lánh', nắng mùa hè mang đến những lợi ích gì? [cite: 110]",
+                [cite_start]options: ["Cho cây chóng lớn, cho hoa lá thêm màu, cho các bạn nhỏ chơi thật lâu [cite: 111][cite_start]", "Cho cây héo úa, cho hoa lá cháy xém, cho các bạn nhỏ ra mồ hôi [cite: 112][cite_start]", "Cho cây nhiều ánh nắng, cho hoa lá ngát hương, cho các bạn nhỏ đi bơi. [cite: 113]"],
+                [cite_start]answer: "Cho cây chóng lớn, cho hoa lá thêm màu, cho các bạn nhỏ chơi thật lâu [cite: 111]",
+                hint: "Nắng mùa hè rất có ích cho vạn vật và các hoạt động vui chơi của các bạn nhỏ.",
+                topic: "Đọc hiểu: Mùa hè lấp lánh"
+            },
+            {
+                [cite_start]question: "Tại sao các bạn nhỏ có thể chơi thật lâu vào ngày mùa hè? [cite: 141]",
+                [cite_start]options: ["Vì mặt trời mãi không tắt nắng [cite: 142][cite_start]", "Vì ngày hè dài bất tận [cite: 143][cite_start]", "Vì các bạn được nghỉ hè. [cite: 144][cite_start]", "Cả A và B đều chấp nhận được. [cite: 145]"],
+                [cite_start]answer: "Cả A và B đều chấp nhận được. [cite: 145]",
+                hint: "Bài thơ đã miêu tả ngày hè rất dài, mặt trời lặn rất muộn.",
+                topic: "Đọc hiểu: Mùa hè lấp lánh"
+            },
+            {
+                [cite_start]question: "Những từ nào sau đây có thể ghép với tiếng “trung” để thành từ có nghĩa? [cite: 170]",
+                [cite_start]options: ["cư, cớ, kí [cite: 171][cite_start]", "thần, long, tượng [cite: 172][cite_start]", "trực, tập, bình [cite: 173]"],
+                [cite_start]answer: "trực, tập, bình [cite: 173]",
+                hint: "Con hãy thử ghép tiếng 'trung' với các tiếng ở mỗi đáp án xem từ nào có nghĩa nhé (ví dụ: trung thực, trung thành...).",
+                topic: "Từ vựng"
+            },
+            {
+                [cite_start]question: "Theo truyện 'Chó đốm con và mặt trời', tại sao ta lại thấy mặt trời mọc ở phía đông và lặn ở phía tây? [cite: 218]",
+                [cite_start]options: ["Do mặt trời phải đi làm đêm ở hướng đông. [cite: 219][cite_start]", "Do Trái Đất quay quanh mặt trời. [cite: 220][cite_start]", "Do mặt trời quay quanh Trái Đất. [cite: 221]"],
+                [cite_start]answer: "Do Trái Đất quay quanh mặt trời. [cite: 220]",
+                hint: "Đây là một kiến thức khoa học thường thức. Con hãy nhớ lại nhé, Trái Đất của chúng ta luôn tự quay.",
+                topic: "Kiến thức khoa học"
+            },
+            {
+                [cite_start]question: "Trong bài 'Tạm biệt mùa hè', vì sao đêm trước ngày khai giảng, Diệu nằm mãi mà không ngủ được? [cite: 235]",
+                [cite_start]options: ["Vì Diệu háo hức chờ sớm mai đến lớp. [cite: 236][cite_start]", "Vì Diệu mắc chứng mất ngủ. [cite: 237][cite_start]", "Vì Diệu phải bận tâm suy nghĩ làm thế nào để giúp mẹ vượt qua khó khăn. [cite: 239]"],
+                [cite_start]answer: "Vì Diệu háo hức chờ sớm mai đến lớp. [cite: 236]",
+                hint: "Cảm xúc của Diệu cũng giống như của rất nhiều bạn học sinh khác trước ngày tựu trường.",
+                topic: "Đọc hiểu: Tạm biệt mùa hè"
+            },
+            {
+                [cite_start]question: "Tác giả của bài đọc “Tạm biệt mùa hè” là ai? [cite: 240]",
+                [cite_start]options: ["Trần Tế Xương [cite: 241][cite_start]", "Vũ Thị Huyền Trang [cite: 243][cite_start]", "Nam Cao [cite: 244]"],
+                [cite_start]answer: "Vũ Thị Huyền Trang [cite: 243]",
+                hint: "Con hãy nhớ lại tên tác giả của bài đọc này nhé.",
+                topic: "Đọc hiểu: Tạm biệt mùa hè"
+            },
+            {
+                [cite_start]question: "Công việc mà chiều nào Diệu cũng làm trong mùa hè là gì? [cite: 250]",
+                [cite_start]options: ["Đi thả diều trên đồng cỏ cùng các bạn trong làng. [cite: 251][cite_start]", "Theo mẹ đi các vườn thu hái quả. [cite: 252][cite_start]", "Đi chợ bán hàng phụ giúp mẹ. [cite: 253]"],
+                [cite_start]answer: "Theo mẹ đi các vườn thu hái quả. [cite: 252]",
+                hint: "Diệu đã có một mùa hè ý nghĩa khi phụ giúp công việc cho mẹ.",
+                topic: "Đọc hiểu: Tạm biệt mùa hè"
+            },
+            {
+                [cite_start]question: "Những từ ngữ như “nô đùa, nhảy nhót, lộn nhào” chỉ gì? [cite: 265]",
+                [cite_start]options: ["Thao tác [cite: 266][cite_start]", "Cách hành xử [cite: 267][cite_start]", "Hoạt động [cite: 268]"],
+                [cite_start]answer: "Hoạt động [cite: 268]",
+                hint: "Các từ này đều mô tả các hành động, cử chỉ của con người hoặc con vật.",
+                topic: "Từ vựng"
+            },
+            {
+                [cite_start]question: "Tại sao Diệu thích đến nhà bà cụ mù? [cite: 281]",
+                [cite_start]options: ["Diệu khâm phục sự thông thạo của bà cụ dù bà bị mù. [cite: 282][cite_start]", "Bà cụ kể cho Diệu nghe rất nhiều câu chuyện thú vị. [cite: 283][cite_start]", "Cả A và B. [cite: 285]"],
+                [cite_start]answer: "Cả A và B. [cite: 285]",
+                hint: "Diệu vừa được nghe kể chuyện, vừa học hỏi được ở bà cụ một đức tính đáng quý.",
+                topic: "Đọc hiểu: Tạm biệt mùa hè"
+            },
+             {
+                [cite_start]question: "Những từ ngữ nào sau đây chỉ thời tiết? [cite: 291]",
+                [cite_start]options: ["Gió lốc, bão giật, mua phùn, oi bức [cite: 292][cite_start]", "Thiên tai, bệnh dịch, hạn hán, lũ lụt [cite: 293][cite_start]", "Triều cường, giông tố, bão, chớp [cite: 295]"],
+                [cite_start]answer: "Gió lốc, bão giật, mua phùn, oi bức [cite: 292]",
+                hint: "Con hãy tìm nhóm từ chỉ các hiện tượng diễn ra trong không khí hàng ngày.",
+                topic: "Từ vựng"
+            },
+            {
+                [cite_start]question: "Những từ ngữ nào sau đây chỉ trang phục? [cite: 296]",
+                [cite_start]options: ["Áo cộc tay, quần dài, mũ, quây quần [cite: 298][cite_start]", "Áo phao, quần bơi, kính bơi, lọ [cite: 299][cite_start]", "Áo dài, quần đùi, đầm, váy [cite: 300]"],
+                [cite_start]answer: "Áo dài, quần đùi, đầm, váy [cite: 300]",
+                hint: "Con hãy tìm nhóm từ mà tất cả các từ đều chỉ đồ mặc trên người.",
+                topic: "Từ vựng"
+            },
+            {
+                [cite_start]question: "Việc chiều nào Diệu cũng theo mẹ đi nhiều vườn để thu hái quả thể hiện điều gì? [cite: 309]",
+                [cite_start]options: ["Diệu rất nghe lời, phục tùng hiệu lệnh cha mẹ. [cite: 310][cite_start]", "Diệu là người mạnh mẽ, cứng cỏi. [cite: 311][cite_start]", "Diệu chăm ngoan, biết quan tâm, giúp đỡ mẹ. [cite: 312]"],
+                [cite_start]answer: "Diệu chăm ngoan, biết quan tâm, giúp đỡ mẹ. [cite: 312]",
+                hint: "Hành động của Diệu cho thấy một phẩm chất rất tốt của một người con.",
+                topic: "Phẩm chất nhân vật"
+            },
+            {
+                [cite_start]question: "Ta có thể nói Diệu là người thế nào khi đánh giá việc Diệu quan tâm đến bà cụ mù? [cite: 314]",
+                [cite_start]options: ["Diệu là một người nhân hậu, còn bé mà đã biết thương người. [cite: 316][cite_start]", "Diệu có tâm hồn trong sáng, trái tim sâu thẳm trong tình yêu đôi lứa. [cite: 317][cite_start]", "Diệu là người xấu, lợi dụng bà cụ. [cite: 318]"],
+                [cite_start]answer: "Diệu là một người nhân hậu, còn bé mà đã biết thương người. [cite: 316]",
+                hint: "Việc quan tâm đến một người không phải ruột thịt cho thấy một tấm lòng đáng quý.",
+                topic: "Phẩm chất nhân vật"
+            },
+            {
+                [cite_start]question: "Ý nghĩa của bài đọc 'Tạm biệt mùa hè' là gì? [cite: 346]",
+                [cite_start]options: ["Tất cả chúng ta nên học tập bạn Diệu, hãy đi theo mẹ hái quả. [cite: 347][cite_start]", "Khám phá, trân trọng, yêu thương những con người, những thứ xung quanh ta có thể mang lại những kỉ niệm đáng nhớ. [cite: 348][cite_start]", "Điều làm nên sự thành công phải là ở cái chí của người đó thay vì là ở hoàn cảnh gia đình. [cite: 349]"],
+                [cite_start]answer: "Khám phá, trân trọng, yêu thương những con người, những thứ xung quanh ta có thể mang lại những kỉ niệm đáng nhớ. [cite: 348]",
+                hint: "Bài đọc muốn nhắn nhủ chúng ta rằng niềm vui và những bài học quý giá có thể đến từ những điều giản dị nhất xung quanh ta.",
+                topic: "Ý nghĩa văn bản"
+            }
+        ];
+
+        let shuffledQuestions = [];
+        let userAnswers = {};
+
+        const quizContainer = document.getElementById('quiz');
+        const resultsContainer = document.getElementById('results');
+        const summaryContainer = document.getElementById('review-summary');
+        const submitBtn = document.getElementById('submit-btn');
+        const reviewBtn = document.getElementById('review-btn');
+        const retryBtn = document.getElementById('retry-btn');
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function loadQuiz() {
+            userAnswers = {};
+            shuffledQuestions = [...quizData];
+            shuffleArray(shuffledQuestions);
+            quizContainer.innerHTML = '';
+            resultsContainer.innerHTML = '';
+            summaryContainer.style.display = 'none';
+
+            shuffledQuestions.forEach((q, index) => {
+                const questionEl = document.createElement('div');
+                questionEl.classList.add('question');
+                
+                const optionsHTML = q.options.map((option, optIndex) => `
+                    <div>
+                        <input type="radio" id="q${index}_opt${optIndex}" name="question${index}" value="${option}">
+                        <label for="q${index}_opt${optIndex}">${option}</label>
+                    </div>
+                `).join('');
+
+                questionEl.innerHTML = `
+                    <p>${index + 1}. ${q.question}</p>
+                    <div class="options">${optionsHTML}</div>
+                    <div class="hint-container">
+                        <button class="hint-btn" onclick="toggleHint(${index})">Gợi ý</button>
+                        <div class="hint-content" id="hint${index}">${q.hint}</div>
+                    </div>
+                `;
+                quizContainer.appendChild(questionEl);
+            });
+            
+            submitBtn.style.display = 'inline-block';
+            reviewBtn.style.display = 'none';
+            retryBtn.style.display = 'none';
+        }
+
+        function toggleHint(index) {
+            const hintContent = document.getElementById(`hint${index}`);
+            if (hintContent.style.display === 'block') {
+                hintContent.style.display = 'none';
+            } else {
+                hintContent.style.display = 'block';
+            }
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            const wrongTopics = new Set();
+
+            shuffledQuestions.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                if (selectedOption) {
+                    userAnswers[index] = selectedOption.value;
+                    if (selectedOption.value === q.answer) {
+                        score++;
+                    } else {
+                        wrongTopics.add(q.topic);
+                    }
+                } else {
+                    userAnswers[index] = null;
+                    wrongTopics.add(q.topic);
+                }
+            });
+
+            resultsContainer.innerHTML = `Bạn đã trả lời đúng ${score}/${shuffledQuestions.length} câu!`;
+            displaySummary(wrongTopics);
+            
+            submitBtn.style.display = 'none';
+            reviewBtn.style.display = 'inline-block';
+            retryBtn.style.display = 'inline-block';
+        }
+
+        function displaySummary(topics) {
+            if (topics.size === 0) {
+                summaryContainer.style.display = 'none';
+                return;
+            }
+
+            const summaryMessages = {
+                "Đọc hiểu: Mùa hè lấp lánh": "Con cần đọc kỹ lại bài thơ 'Mùa hè lấp lánh' để nắm rõ hơn các chi tiết nhé.",
+                "Đọc hiểu: Tạm biệt mùa hè": "Con hãy xem lại bài đọc 'Tạm biệt mùa hè' để hiểu hơn về bạn Diệu và mùa hè của bạn ấy.",
+                "Từ vựng": "Con cần ôn luyện thêm về nghĩa của từ và cách ghép từ để tạo thành từ có nghĩa.",
+                "Kiến thức khoa học": "Con nên tìm hiểu thêm các kiến thức khoa học thường thức về Trái Đất và vũ trụ.",
+                "Phẩm chất nhân vật": "Con hãy đọc và suy ngẫm kỹ hơn về hành động của nhân vật để hiểu được phẩm chất, tính cách của họ.",
+                "Ý nghĩa văn bản": "Con cần rèn luyện kỹ năng rút ra bài học, ý nghĩa từ câu chuyện được đọc."
+            };
+
+            let summaryHTML = '<ul>';
+            topics.forEach(topic => {
+                if (summaryMessages[topic]) {
+                    summaryHTML += `<li>${summaryMessages[topic]}</li>`;
+                }
+            });
+            summaryHTML += '</ul>';
+
+            document.getElementById('summary-content').innerHTML = summaryHTML;
+            summaryContainer.style.display = 'block';
+        }
+        
+        function reviewQuiz() {
+            const questions = document.querySelectorAll('.question');
+            questions.forEach((questionEl, index) => {
+                const currentQuestion = shuffledQuestions[index];
+                const options = questionEl.querySelectorAll('input[type="radio"]');
+                
+                options.forEach(option => {
+                    const label = option.nextElementSibling;
+                    option.disabled = true;
+
+                    if (option.value === currentQuestion.answer) {
+                        label.classList.add('correct-answer');
+                    }
+                    
+                    if (userAnswers[index] !== currentQuestion.answer && option.value === userAnswers[index]) {
+                        label.classList.add('incorrect-answer');
+                    }
+                });
+            });
+            reviewBtn.style.display = 'none';
+        }
+
+        function retryQuiz() {
+            loadQuiz();
+        }
+
+        window.onload = loadQuiz;
+    </script>
+</body>
+</html>
